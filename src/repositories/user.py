@@ -9,7 +9,6 @@ from src.mappers import UserMapper
 from db.models import DBUser
 
 
-# ========== АБСТРАКТНЫЙ РЕПОЗИТОРИЙ ==========
 class UserRepository(ABC):
     """Абстрактный репозиторий для работы с пользователями."""
 
@@ -38,7 +37,6 @@ class UserRepository(ABC):
         pass
 
 
-# ========== INMEMORY РЕАЛИЗАЦИЯ ==========
 class InMemoryUserRepository(UserRepository):
     """InMemory-реализация репозитория пользователей."""
 
@@ -78,7 +76,6 @@ class InMemoryUserRepository(UserRepository):
         return None
 
 
-# ========== SQLALCHEMY РЕАЛИЗАЦИЯ ==========
 class SQLAlchemyUserRepository(UserRepository):
     """SQLAlchemy-реализация репозитория пользователей."""
 
