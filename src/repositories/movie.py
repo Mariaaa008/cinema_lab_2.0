@@ -9,7 +9,6 @@ from src.mappers import MovieMapper
 from db.models import DBMovie
 
 
-# ========== АБСТРАКТНЫЙ РЕПОЗИТОРИЙ ==========
 class MovieRepository(ABC):
     """Абстрактный репозиторий для работы с фильмами."""
 
@@ -38,7 +37,6 @@ class MovieRepository(ABC):
         pass
 
 
-# ========== INMEMORY РЕАЛИЗАЦИЯ ==========
 class InMemoryMovieRepository(MovieRepository):
     """InMemory-реализация репозитория фильмов."""
 
@@ -75,7 +73,6 @@ class InMemoryMovieRepository(MovieRepository):
         return [m for m in self._movies.values() if m.is_active]
 
 
-# ========== SQLALCHEMY РЕАЛИЗАЦИЯ ==========
 class SQLAlchemyMovieRepository(MovieRepository):
     """SQLAlchemy-реализация репозитория фильмов."""
 
