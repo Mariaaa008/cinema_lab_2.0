@@ -9,7 +9,6 @@ from src.mappers import BookingMapper
 from db.models import DBBooking
 
 
-# ========== АБСТРАКТНЫЙ РЕПОЗИТОРИЙ ==========
 class BookingRepository(ABC):
     """Абстрактный репозиторий для работы с бронированиями."""
 
@@ -38,7 +37,6 @@ class BookingRepository(ABC):
         pass
 
 
-# ========== INMEMORY РЕАЛИЗАЦИЯ ==========
 class InMemoryBookingRepository(BookingRepository):
     """InMemory-реализация репозитория бронирований."""
 
@@ -75,7 +73,6 @@ class InMemoryBookingRepository(BookingRepository):
         return [b for b in self._bookings.values() if b.user_id == user_id]
 
 
-# ========== SQLALCHEMY РЕАЛИЗАЦИЯ ==========
 class SQLAlchemyBookingRepository(BookingRepository):
     """SQLAlchemy-реализация репозитория бронирований."""
 
