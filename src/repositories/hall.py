@@ -9,7 +9,6 @@ from src.mappers import HallMapper
 from db.models import DBHall
 
 
-# ========== АБСТРАКТНЫЙ РЕПОЗИТОРИЙ ==========
 class HallRepository(ABC):
     """Абстрактный репозиторий для работы с залами."""
 
@@ -34,7 +33,6 @@ class HallRepository(ABC):
         pass
 
 
-# ========== INMEMORY РЕАЛИЗАЦИЯ ==========
 class InMemoryHallRepository(HallRepository):
     """InMemory-реализация репозитория залов."""
 
@@ -68,7 +66,6 @@ class InMemoryHallRepository(HallRepository):
         return False
 
 
-# ========== SQLALCHEMY РЕАЛИЗАЦИЯ ==========
 class SQLAlchemyHallRepository(HallRepository):
     """SQLAlchemy-реализация репозитория залов."""
 
