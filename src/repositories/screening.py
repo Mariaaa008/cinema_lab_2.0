@@ -9,7 +9,6 @@ from src.mappers import ScreeningMapper
 from db.models import DBScreening
 
 
-# ========== АБСТРАКТНЫЙ РЕПОЗИТОРИЙ ==========
 class ScreeningRepository(ABC):
     """Абстрактный репозиторий для работы с сеансами."""
 
@@ -38,7 +37,6 @@ class ScreeningRepository(ABC):
         pass
 
 
-# ========== INMEMORY РЕАЛИЗАЦИЯ ==========
 class InMemoryScreeningRepository(ScreeningRepository):
     """InMemory-реализация репозитория сеансов."""
 
@@ -75,7 +73,6 @@ class InMemoryScreeningRepository(ScreeningRepository):
         return [s for s in self._screenings.values() if s.movie_id == movie_id]
 
 
-# ========== SQLALCHEMY РЕАЛИЗАЦИЯ ==========
 class SQLAlchemyScreeningRepository(ScreeningRepository):
     """SQLAlchemy-реализация репозитория сеансов."""
 
