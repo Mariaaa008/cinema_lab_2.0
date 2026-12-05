@@ -1,5 +1,6 @@
 from db.base import Base
-from db.models import User, Movie, Hall, Screening, Booking
+import db.models  # noqa: F401 — регистрирует все таблицы в Base.metadata
+from db.settings import DATABASE_URL
 from logging.config import fileConfig
 from sqlalchemy import engine_from_config
 from sqlalchemy import pool
@@ -8,11 +9,13 @@ from alembic import context
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
 config = context.config
+# Берём адрес БД из .env / переменных окружения, а не из alembic.ini
+config.set_main_option("sqlalchemy.url", DATABASE_URL)
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.
 if config.config_file_name is not None:
-    fileConfig(config.config_file_name)
+    fileConfig(config.config_file_name, disable_existing_loggers=False)
 
 # add your model's MetaData object here
 # for 'autogenerate' support

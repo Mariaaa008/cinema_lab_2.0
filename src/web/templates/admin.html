@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Админка{% endblock %}
+{% block content %}
+<h1>Администрирование</h1>
+{% if message %}<div class="success">{{ message }}</div>{% endif %}
+{% if error %}<div class="error">{{ error }}</div>{% endif %}
+<div class="grid-2">
+  <div class="card">
+    <h2>Новый фильм</h2>
+    <form class="stack" method="post" action="/admin/movies">
+      <input name="title" placeholder="Название" required>
+      <textarea name="description" placeholder="Описание" rows="3"></textarea>
+      <input name="duration_min" type="number" min="1" placeholder="Длительность, мин" required>
+      <input name="age_limit" type="number" min="0" max="18" placeholder="Возраст, +" required>
+      <button type="submit">Добавить фильм</button>
+    </form>
+  </div>
+  <div class="card">
+    <h2>Новый зал</h2>
+    <form class="stack" method="post" action="/admin/halls">
+      <input name="name" placeholder="Название зала" required>
+      <input name="rows" type="number" min="1" max="50" placeholder="Рядов" required>
+      <input name="seats_per_row" type="number" min="1" max="50" placeholder="Мест в ряду" required>
+      <button type="submit">Добавить зал</button>
+    </form>
+  </div>
+  <div class="card">
+    <h2>Новый сеанс</h2>
+    {% if movies and halls %}
+    <form class="stack" method="post" action="/admin/screenings">
+      <select name="movie_id">{% for movie in movies %}<option value="{{ movie.id }}">{{ movie.title }}</option>{% endfor %}</select>
+      <select name="hall_id">{% for hall in halls %}<option value="{{ hall.id }}">{{ hall.name }} ({{ hall.rows }}×{{ hall.seats_per_row }})</option>{% endfor %}</select>
+      <input name="start_time" type="datetime-local" required>
+      <button type="submit">Создать сеанс</button>
+    </form>
+    {% else %}
+      <p class="muted">Сначала добавьте хотя бы один фильм и один зал.</p>
+    {% endif %}
+  </div>
+</div>
+<div class="card">
+  <h2>Сеансы</h2>
+  {% if screenings %}
+  <table>
+    <tr><th>ID</th><th>Фильм ID</th><th>Зал ID</th><th>Время</th><th></th></tr>
+    {% for screening in screenings %}
+      <tr><td>{{ screening.id }}</td><td>{{ screening.movie_id }}</td><td>{{ screening.hall_id }}</td>
+          <td>{{ screening.start_time | datetime }}</td><td><a href="/screenings/{{ screening.id }}">схема зала</a></td></tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="muted">Сеансов пока нет.</p>{% endif %}
+</div>
+{% endblock %}

@@ -90,7 +90,7 @@ class SQLAlchemyBookingRepository(BookingRepository):
     def add(self, entity: Booking) -> Booking:
         db_booking = BookingMapper.to_db(entity)
         self.session.add(db_booking)
-        self.session.commit()
+        self.session.flush()
         self.session.refresh(db_booking)
         return BookingMapper.to_domain(db_booking)
 
@@ -102,14 +102,14 @@ class SQLAlchemyBookingRepository(BookingRepository):
             setattr(booking, key, value)
         db_booking = BookingMapper.to_db(booking)
         self.session.merge(db_booking)
-        self.session.commit()
+        self.session.flush()
         return booking
 
     def delete(self, entity_id: int) -> bool:
         db_booking = self.session.get(DBBooking, entity_id)
         if db_booking:
             self.session.delete(db_booking)
-            self.session.commit()
+            self.session.flush()
             return True
         return False
 

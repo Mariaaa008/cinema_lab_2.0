@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Кинотеатр{% endblock %}</title>
+  <style>
+    :root { --accent: #c0392b; --muted: #6b6b6b; --line: #e3e3e3; --free: #e8f5e9; --busy: #bdbdbd; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #fafafa; color: #222; }
+    header { background: #1e1e1e; color: #fff; padding: 12px 24px; display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+    header a { color: #fff; text-decoration: none; }
+    header .brand { font-weight: 700; font-size: 18px; margin-right: auto; }
+    main { max-width: 960px; margin: 24px auto; padding: 0 16px; }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; margin-bottom: 16px; }
+    .muted { color: var(--muted); }
+    .error { background: #fdecea; color: #8a1c12; padding: 10px 14px; border-radius: 6px; margin-bottom: 16px; }
+    .success { background: #e8f5e9; color: #1b5e20; padding: 10px 14px; border-radius: 6px; margin-bottom: 16px; }
+    .button, button { background: var(--accent); color: #fff; border: 0; border-radius: 6px; padding: 8px 14px; cursor: pointer; text-decoration: none; display: inline-block; font-size: 14px; }
+    .button.secondary, button.secondary { background: #444; }
+    .chip { display: inline-block; border: 1px solid var(--line); border-radius: 16px; padding: 4px 12px; margin: 4px 6px 0 0; text-decoration: none; color: #222; background: #fff; }
+    .chip:hover { border-color: var(--accent); }
+    form.stack { display: grid; gap: 8px; max-width: 360px; }
+    input, select, textarea { padding: 8px; border: 1px solid #ccc; border-radius: 6px; font: inherit; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .screen { text-align: center; color: var(--muted); border-top: 4px solid #999; margin: 0 auto 16px; width: 70%; padding-top: 4px; }
+    .seat-row { display: flex; align-items: center; gap: 4px; margin-bottom: 4px; justify-content: center; }
+    .row-label { width: 56px; font-size: 13px; color: var(--muted); }
+    .seat input { display: none; }
+    .seat span { display: inline-block; width: 30px; height: 30px; line-height: 30px; text-align: center; font-size: 12px; border-radius: 6px 6px 3px 3px; background: var(--free); border: 1px solid #a5d6a7; cursor: pointer; }
+    .seat input:checked + span { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .seat.booked span { background: var(--busy); border-color: var(--busy); color: #fff; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+<header>
+  <a class="brand" href="/">🎬 Кинотеатр</a>
+  <a href="/">Афиша</a>
+  {% if current_user %}
+    <a href="/tickets">Мои билеты</a>
+    {% if current_user.role.value == "admin" %}<a href="/admin">Админка</a>{% endif %}
+    <span class="muted">{{ current_user.email }}</span>
+    <a href="/logout">Выйти</a>
+  {% else %}
+    <a href="/login">Войти</a>
+  {% endif %}
+  <a href="/docs">API (Swagger)</a>
+</header>
+<main>
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

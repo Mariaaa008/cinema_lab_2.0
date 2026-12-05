@@ -83,7 +83,7 @@ class SQLAlchemyHallRepository(HallRepository):
     def add(self, entity: Hall) -> Hall:
         db_hall = HallMapper.to_db(entity)
         self.session.add(db_hall)
-        self.session.commit()
+        self.session.flush()
         self.session.refresh(db_hall)
         return HallMapper.to_domain(db_hall)
 
@@ -95,13 +95,13 @@ class SQLAlchemyHallRepository(HallRepository):
             setattr(hall, key, value)
         db_hall = HallMapper.to_db(hall)
         self.session.merge(db_hall)
-        self.session.commit()
+        self.session.flush()
         return hall
 
     def delete(self, entity_id: int) -> bool:
         db_hall = self.session.get(DBHall, entity_id)
         if db_hall:
             self.session.delete(db_hall)
-            self.session.commit()
+            self.session.flush()
             return True
         return False

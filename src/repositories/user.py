@@ -93,7 +93,7 @@ class SQLAlchemyUserRepository(UserRepository):
     def add(self, entity: User) -> User:
         db_user = UserMapper.to_db(entity)
         self.session.add(db_user)
-        self.session.commit()
+        self.session.flush()
         self.session.refresh(db_user)
         return UserMapper.to_domain(db_user)
 
@@ -105,14 +105,14 @@ class SQLAlchemyUserRepository(UserRepository):
             setattr(user, key, value)
         db_user = UserMapper.to_db(user)
         self.session.merge(db_user)
-        self.session.commit()
+        self.session.flush()
         return user
 
     def delete(self, entity_id: int) -> bool:
         db_user = self.session.get(DBUser, entity_id)
         if db_user:
             self.session.delete(db_user)
-            self.session.commit()
+            self.session.flush()
             return True
         return False
 

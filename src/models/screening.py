@@ -1,13 +1,8 @@
 # src/models/screening.py
 from dataclasses import dataclass, field
 from datetime import datetime
-from enum import Enum
 
-
-class SeatStatus(Enum):
-    """Статусы мест в зале."""
-    FREE = "free"
-    BOOKED = "booked"
+from src.models.hall import SeatStatus
 
 
 @dataclass

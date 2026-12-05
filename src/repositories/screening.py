@@ -90,7 +90,7 @@ class SQLAlchemyScreeningRepository(ScreeningRepository):
     def add(self, entity: Screening) -> Screening:
         db_screening = ScreeningMapper.to_db(entity)
         self.session.add(db_screening)
-        self.session.commit()
+        self.session.flush()
         self.session.refresh(db_screening)
         return ScreeningMapper.to_domain(db_screening)
 
@@ -102,14 +102,14 @@ class SQLAlchemyScreeningRepository(ScreeningRepository):
             setattr(screening, key, value)
         db_screening = ScreeningMapper.to_db(screening)
         self.session.merge(db_screening)
-        self.session.commit()
+        self.session.flush()
         return screening
 
     def delete(self, entity_id: int) -> bool:
         db_screening = self.session.get(DBScreening, entity_id)
         if db_screening:
             self.session.delete(db_screening)
-            self.session.commit()
+            self.session.flush()
             return True
         return False
 

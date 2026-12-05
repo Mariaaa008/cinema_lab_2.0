@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ movie.title }}{% endblock %}
+{% block content %}
+<h1>{{ movie.title }}</h1>
+<p class="muted">{{ screening.start_time | datetime }} · Зал «{{ hall.name }}»</p>
+{% if error %}<div class="error">{{ error }}</div>{% endif %}
+<div class="card">
+  <div class="screen">Экран</div>
+  <form method="post" action="/screenings/{{ screening.id }}/book">
+    {% for row in seat_rows %}
+      <div class="seat-row">
+        {% set row_number = loop.index %}
+        <span class="row-label">Ряд {{ row_number }}</span>
+        {% for seat in row %}
+          <label class="seat {% if seat.is_booked %}booked{% endif %}" title="Ряд {{ row_number }}, место {{ seat.number }}">
+            <input type="checkbox" name="seat_ids" value="{{ seat.seat_id }}" {% if seat.is_booked %}disabled{% endif %}>
+            <span>{{ seat.number }}</span>
+          </label>
+        {% endfor %}
+      </div>
+    {% endfor %}
+    <p style="text-align:center; margin-top:16px">
+      {% if current_user %}
+        <button type="submit">Купить выбранные места</button>
+      {% else %}
+        <a class="button" href="/login">Войдите, чтобы купить билет</a>
+      {% endif %}
+    </p>
+  </form>
+</div>
+{% endblock %}

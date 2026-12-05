@@ -1,93 +1,122 @@
-from typing import Optional, List
-from src.models import Booking, SeatStatus
-from src.repositories import BookingRepository, InMemoryBookingRepository
+import io
+
+import qrcode
+
+from src.models import Booking, SeatStatus, User
+from src.repositories import BookingRepository, ScreeningRepository, UserRepository
+from src.services.events import BookingObserver
+from src.services.exceptions import BusinessRuleError, ConflictError, NotFoundError, PermissionDeniedError
+from src.unit_of_work import UnitOfWork
 
 
 class BookingService:
-    """Сервис бронирования билетов."""
+    """Сервис бронирования билетов.
+
+    Здесь живут бизнес-правила: место должно существовать и быть свободным,
+    отменить бронь может только её владелец. Изменение карты мест и создание
+    брони выполняются в ОДНОЙ транзакции (Unit of Work): либо сохраняется всё,
+    либо ничего.
+    """
 
     def __init__(
         self,
-        schedule,  # ScheduleService
-        catalog,   # CatalogService
-        auth,      # AuthService
-        booking_repository: Optional[BookingRepository] = None
+        booking_repository: BookingRepository,
+        screening_repository: ScreeningRepository,
+        user_repository: UserRepository,
+        unit_of_work: UnitOfWork,
     ) -> None:
-        self.schedule = schedule
-        self.catalog = catalog
-        self.auth = auth
-        self.booking_repository = booking_repository or InMemoryBookingRepository()
+        self.booking_repository = booking_repository
+        self.screening_repository = screening_repository
+        self.user_repository = user_repository
+        self.unit_of_work = unit_of_work
+        self._observers: list[BookingObserver] = []
 
-    def book_seats(
-        self,
-        user_id: int,
-        screening_id: int,
-        seat_ids: List[str],
-        auth_service
-    ) -> Booking:
-        screening = self.schedule.get_screening(screening_id)
-        if not screening:
-            raise ValueError("Сеанс не найден")
-        user = auth_service.get_user(user_id)
-        if not user:
-            raise ValueError("Пользователь не найден")
+    # --- Observer ---------------------------------------------------------
+    def subscribe(self, observer: BookingObserver) -> None:
+        self._observers.append(observer)
 
-        # Проверяем доступность мест
-        for seat_id in seat_ids:
-            if seat_id not in screening.seat_map:
-                raise ValueError(f"Место {seat_id} не существует")
-            if screening.seat_map[seat_id] != SeatStatus.FREE:
-                raise ValueError(f"Место {seat_id} уже забронировано")
+    def _notify_created(self, booking: Booking, user: User) -> None:
+        for observer in self._observers:
+            observer.on_booking_created(booking, user)
 
-        # Бронируем места
-        for seat_id in seat_ids:
-            screening.seat_map[seat_id] = SeatStatus.BOOKED
+    def _notify_cancelled(self, booking: Booking, user: User) -> None:
+        for observer in self._observers:
+            observer.on_booking_cancelled(booking, user)
 
-        # Сохраняем обновлённую карту мест в БД
-        self.schedule.screening_repository.update(screening_id, seat_map=screening.seat_map)
+    # --- Бизнес-операции --------------------------------------------------
+    def book_seats(self, user_id: int, screening_id: int, seat_ids: list[str]) -> Booking:
+        user = self._get_user(user_id)
+        screening = self.screening_repository.get(screening_id)
+        if screening is None:
+            raise NotFoundError(f"Сеанс #{screening_id} не найден")
 
-        # Генерируем QR-код
-        qr_code = self._generate_qr_code(user_id, screening_id, seat_ids)
+        unique_seat_ids = list(dict.fromkeys(seat_id.strip() for seat_id in seat_ids if seat_id.strip()))
+        if not unique_seat_ids:
+            raise BusinessRuleError("Не выбрано ни одного места")
+        for seat_id in unique_seat_ids:
+            status = screening.seat_map.get(seat_id)
+            if status is None:
+                raise BusinessRuleError(f"Места {seat_id} нет в этом зале")
+            if status == SeatStatus.BOOKED:
+                raise ConflictError(f"Место {seat_id} уже занято")
 
-        # Создаем бронирование
-        booking = Booking(
-            id=None,  # ← было id=0
-            user_id=user_id,
-            screening_id=screening_id,
-            seats=seat_ids,
-            qr_code=qr_code
-        )
-        return self.booking_repository.add(booking)
+        with self.unit_of_work:
+            for seat_id in unique_seat_ids:
+                screening.seat_map[seat_id] = SeatStatus.BOOKED
+            self.screening_repository.update(screening_id, seat_map=screening.seat_map)
+            booking = self.booking_repository.add(
+                Booking(
+                    id=None,
+                    user_id=user_id,
+                    screening_id=screening_id,
+                    seats=unique_seat_ids,
+                    qr_code=self._build_ticket_code(user_id, screening_id, unique_seat_ids),
+                )
+            )
 
-    def get_user_bookings(self, user_id: int) -> List[Booking]:
+        self._notify_created(booking, user)
+        return booking
+
+    def get_user_bookings(self, user_id: int) -> list[Booking]:
         return self.booking_repository.get_by_user(user_id)
 
-    def cancel_booking(self, booking_id: int, user_id: int) -> bool:
+    def get_user_booking(self, booking_id: int, user_id: int) -> Booking:
         booking = self.booking_repository.get(booking_id)
-        if not booking:
-            raise ValueError("Бронирование не найдено")
+        if booking is None:
+            raise NotFoundError(f"Бронирование #{booking_id} не найдено")
         if booking.user_id != user_id:
-            raise ValueError("Только владелец может отменить бронирование")
+            raise PermissionDeniedError("Это чужое бронирование")
+        return booking
 
-        # Освобождаем места
-        screening = self.schedule.get_screening(booking.screening_id)
-        if screening:
-            for seat_id in booking.seats:
-                screening.seat_map[seat_id] = SeatStatus.FREE
-            # Сохраняем изменения в БД
-            self.schedule.screening_repository.update(booking.screening_id, seat_map=screening.seat_map)
+    def cancel_booking(self, booking_id: int, user_id: int) -> None:
+        user = self._get_user(user_id)
+        booking = self.get_user_booking(booking_id, user_id)
 
-        return self.booking_repository.delete(booking_id)
+        with self.unit_of_work:
+            screening = self.screening_repository.get(booking.screening_id)
+            if screening is not None:
+                for seat_id in booking.seats:
+                    screening.seat_map[seat_id] = SeatStatus.FREE
+                self.screening_repository.update(screening.id, seat_map=screening.seat_map)
+            self.booking_repository.delete(booking_id)
 
-    def _generate_qr_code(self, user_id: int, screening_id: int, seats: List[str]) -> str:
-        import qrcode
-        import io
-        import base64
-        data = f"USER:{user_id}|SCREENING:{screening_id}|SEATS:{','.join(seats)}"
-        qr = qrcode.QRCode(version=1, box_size=10, border=5)
-        qr.add_data(data)
-        qr.make(fit=True)
-        img = qr.make_image(fill_color="black", back_color="white")
-        buffered = io.BytesIO()
-        img.save(buffered, format="PNG")
-        return base64.b64encode(buffered.getvalue()).decode()[:50]
+        self._notify_cancelled(booking, user)
+
+    def render_ticket_qr_png(self, booking_id: int, user_id: int) -> bytes:
+        """Возвращает PNG с QR-кодом билета."""
+        booking = self.get_user_booking(booking_id, user_id)
+        image = qrcode.make(booking.qr_code)
+        buffer = io.BytesIO()
+        image.save(buffer)
+        return buffer.getvalue()
+
+    # --- Вспомогательные методы ------------------------------------------
+    def _get_user(self, user_id: int) -> User:
+        user = self.user_repository.get(user_id)
+        if user is None:
+            raise NotFoundError(f"Пользователь #{user_id} не найден")
+        return user
+
+    @staticmethod
+    def _build_ticket_code(user_id: int, screening_id: int, seat_ids: list[str]) -> str:
+        return f"CINEMA|USER:{user_id}|SCREENING:{screening_id}|SEATS:{','.join(seat_ids)}"

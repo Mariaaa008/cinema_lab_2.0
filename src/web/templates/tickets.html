@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Мои билеты{% endblock %}
+{% block content %}
+<h1>Мои билеты</h1>
+{% if not tickets %}
+  <div class="card muted">Билетов пока нет. Выберите сеанс на <a href="/">афише</a>.</div>
+{% else %}
+<div class="card">
+  <table>
+    <tr><th>№</th><th>Фильм</th><th>Сеанс</th><th>Места</th><th>QR-код</th><th></th></tr>
+    {% for ticket in tickets %}
+      <tr>
+        <td>#{{ ticket.booking.id }}</td>
+        <td>{{ ticket.movie_title }}</td>
+        <td>{{ ticket.start_time | datetime }}</td>
+        <td>{{ ticket.booking.seats | join(", ") }}</td>
+        <td><img src="/tickets/{{ ticket.booking.id }}/qr.png" alt="QR" width="90" height="90"></td>
+        <td>
+          <form method="post" action="/tickets/{{ ticket.booking.id }}/cancel" onsubmit="return confirm('Отменить бронирование?')">
+            <button type="submit" class="secondary">Отменить</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+{% endblock %}

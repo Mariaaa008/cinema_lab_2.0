@@ -90,7 +90,7 @@ class SQLAlchemyMovieRepository(MovieRepository):
     def add(self, entity: Movie) -> Movie:
         db_movie = MovieMapper.to_db(entity)
         self.session.add(db_movie)
-        self.session.commit()
+        self.session.flush()
         self.session.refresh(db_movie)
         return MovieMapper.to_domain(db_movie)
 
@@ -102,14 +102,14 @@ class SQLAlchemyMovieRepository(MovieRepository):
             setattr(movie, key, value)
         db_movie = MovieMapper.to_db(movie)
         self.session.merge(db_movie)
-        self.session.commit()
+        self.session.flush()
         return movie
 
     def delete(self, entity_id: int) -> bool:
         db_movie = self.session.get(DBMovie, entity_id)
         if db_movie:
             self.session.delete(db_movie)
-            self.session.commit()
+            self.session.flush()
             return True
         return False
 

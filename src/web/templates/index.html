@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Афиша{% endblock %}
+{% block content %}
+<h1>Афиша</h1>
+{% if not movies %}
+  <div class="card muted">Пока нет фильмов. Администратор может добавить их в <a href="/admin">админке</a>.</div>
+{% endif %}
+{% for movie in movies %}
+  <div class="card">
+    <h2 style="margin:0 0 4px">{{ movie.title }} <span class="muted" style="font-size:15px">{{ movie.age_limit }}+ · {{ movie.duration_min }} мин</span></h2>
+    {% if movie.description %}<p>{{ movie.description }}</p>{% endif %}
+    {% set screenings = screenings_by_movie[movie.id] %}
+    {% if screenings %}
+      <div>
+        {% for screening in screenings %}
+          <a class="chip" href="/screenings/{{ screening.id }}">{{ screening.start_time | datetime }}</a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="muted">Сеансов пока нет.</p>
+    {% endif %}
+  </div>
+{% endfor %}
+{% endblock %}

@@ -1,5 +1,8 @@
 __pycache__/
 *.pyc
 .venv/
-.idea/
+venv/
 .env
+*.egg-info/
+.idea/
+.vscode/
