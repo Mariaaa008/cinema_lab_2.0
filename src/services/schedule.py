@@ -53,5 +53,13 @@ class ScheduleService:
             raise NotFoundError(f"Сеанс #{screening_id} не найден")
         return screening
 
+    def delete_screening(self, screening_id: int) -> None:
+        """Удаляет сеанс, если на него ещё не продано ни одного билета."""
+        screening = self.get_screening(screening_id)
+        if any(status == SeatStatus.BOOKED for status in screening.seat_map.values()):
+            raise BusinessRuleError("Нельзя удалить сеанс: на него уже проданы билеты")
+        with self.unit_of_work:
+            self.screening_repository.delete(screening_id)
+
     def get_screenings_by_movie(self, movie_id: int) -> list[Screening]:
         return self.screening_repository.get_screenings_by_movie(movie_id)

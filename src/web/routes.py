@@ -321,6 +321,40 @@ def submit_screening(
     return render_admin_page(request, current_user, catalog, schedule, message="Сеанс создан")
 
 
+@router.post("/admin/movies/{movie_id}/delete", response_model=None)
+def submit_movie_removal(
+    request: Request,
+    movie_id: int,
+    current_user: OptionalUserDep,
+    catalog: CatalogServiceDep,
+    schedule: ScheduleServiceDep,
+) -> Response:
+    if not is_admin(current_user):
+        return redirect_to("/login")
+    try:
+        catalog.remove_movie_from_schedule(movie_id)
+    except ServiceError as error:
+        return render_admin_page(request, current_user, catalog, schedule, error=str(error))
+    return render_admin_page(request, current_user, catalog, schedule, message="Фильм снят с проката")
+
+
+@router.post("/admin/screenings/{screening_id}/delete", response_model=None)
+def submit_screening_deletion(
+    request: Request,
+    screening_id: int,
+    current_user: OptionalUserDep,
+    catalog: CatalogServiceDep,
+    schedule: ScheduleServiceDep,
+) -> Response:
+    if not is_admin(current_user):
+        return redirect_to("/login")
+    try:
+        schedule.delete_screening(screening_id)
+    except ServiceError as error:
+        return render_admin_page(request, current_user, catalog, schedule, error=str(error))
+    return render_admin_page(request, current_user, catalog, schedule, message="Сеанс удалён")
+
+
 def format_datetime(value: datetime | None) -> str:
     return value.strftime("%d.%m.%Y %H:%M") if value else "—"
 

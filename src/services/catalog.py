@@ -37,6 +37,16 @@ class CatalogService:
             raise NotFoundError(f"Фильм #{movie_id} не найден")
         return movie
 
+    def remove_movie_from_schedule(self, movie_id: int) -> None:
+        """Снимает фильм с проката (мягкое удаление: is_active = False).
+
+        Физически запись не удаляется: на фильм ссылаются сеансы и проданные
+        билеты, и история продаж должна сохраниться.
+        """
+        self.get_movie(movie_id)
+        with self.unit_of_work:
+            self.movie_repository.update(movie_id, is_active=False)
+
     def add_hall(self, name: str, rows: int, seats_per_row: int) -> Hall:
         with self.unit_of_work:
             hall = Hall(id=None, name=name, rows=rows, seats_per_row=seats_per_row)

@@ -39,13 +39,34 @@
   </div>
 </div>
 <div class="card">
+  <h2>Фильмы в прокате</h2>
+  {% if movies %}
+  <table>
+    <tr><th>ID</th><th>Название</th><th>Длительность</th><th>Возраст</th><th></th></tr>
+    {% for movie in movies %}
+      <tr><td>{{ movie.id }}</td><td>{{ movie.title }}</td><td>{{ movie.duration_min }} мин</td><td>{{ movie.age_limit }}+</td>
+          <td>
+            <form method="post" action="/admin/movies/{{ movie.id }}/delete" onsubmit="return confirm('Снять фильм «{{ movie.title }}» с проката?')">
+              <button type="submit" class="secondary">Снять с проката</button>
+            </form>
+          </td></tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="muted">Фильмов пока нет.</p>{% endif %}
+</div>
+<div class="card">
   <h2>Сеансы</h2>
   {% if screenings %}
   <table>
-    <tr><th>ID</th><th>Фильм ID</th><th>Зал ID</th><th>Время</th><th></th></tr>
+    <tr><th>ID</th><th>Фильм ID</th><th>Зал ID</th><th>Время</th><th></th><th></th></tr>
     {% for screening in screenings %}
       <tr><td>{{ screening.id }}</td><td>{{ screening.movie_id }}</td><td>{{ screening.hall_id }}</td>
-          <td>{{ screening.start_time | datetime }}</td><td><a href="/screenings/{{ screening.id }}">схема зала</a></td></tr>
+          <td>{{ screening.start_time | datetime }}</td><td><a href="/screenings/{{ screening.id }}">схема зала</a></td>
+          <td>
+            <form method="post" action="/admin/screenings/{{ screening.id }}/delete" onsubmit="return confirm('Удалить сеанс #{{ screening.id }}?')">
+              <button type="submit" class="secondary">Удалить</button>
+            </form>
+          </td></tr>
     {% endfor %}
   </table>
   {% else %}<p class="muted">Сеансов пока нет.</p>{% endif %}

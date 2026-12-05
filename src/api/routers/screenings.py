@@ -1,7 +1,7 @@
 from fastapi import APIRouter, status
 
 from src.api.dependencies import AdminUserDep, ScheduleServiceDep
-from src.dtos import ScreeningCreateRequest, ScreeningResponse
+from src.dtos import MessageResponse, ScreeningCreateRequest, ScreeningResponse
 from src.models import Screening
 
 router = APIRouter(prefix="/api/screenings", tags=["Сеансы"])
@@ -24,3 +24,9 @@ def create_screening(
     admin: AdminUserDep,
 ) -> Screening:
     return schedule.create_screening(request.movie_id, request.hall_id, request.start_time)
+
+
+@router.delete("/{screening_id}", response_model=MessageResponse)
+def delete_screening(screening_id: int, schedule: ScheduleServiceDep, admin: AdminUserDep) -> MessageResponse:
+    schedule.delete_screening(screening_id)
+    return MessageResponse(detail=f"Сеанс #{screening_id} удалён")
