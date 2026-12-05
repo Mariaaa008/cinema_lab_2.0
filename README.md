@@ -1,6 +1,6 @@
 # Cinema Booking System
 
-Система бронирования билетов в кинотеатр: FastAPI + SQLAlchemy + PostgreSQL + Jinja2.
+Система бронирования билетов в кинотеатр
 
 ## Запуск одной командой (Docker)
 
