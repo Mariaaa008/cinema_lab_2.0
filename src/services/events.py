@@ -6,6 +6,7 @@
 С Observer BookingService лишь оповещает подписчиков, а новые реакции
 добавляются без изменения кода бронирования (принцип открытости/закрытости).
 """
+
 from abc import ABC, abstractmethod
 
 from src.models import Booking, User

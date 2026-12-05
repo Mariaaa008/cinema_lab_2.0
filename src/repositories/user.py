@@ -1,12 +1,13 @@
 # src/repositories/user.py
 from abc import ABC, abstractmethod
-from typing import Optional, List, Any
-from sqlalchemy.orm import Session
-from sqlalchemy import select
+from typing import Any, List, Optional
 
-from src.models import User, UserRole
-from src.mappers import UserMapper
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
 from db.models import DBUser
+from src.mappers import UserMapper
+from src.models import User
 
 
 class UserRepository(ABC):

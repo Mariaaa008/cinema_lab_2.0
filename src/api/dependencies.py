@@ -5,6 +5,7 @@
 FastAPI кэширует зависимости в пределах запроса, поэтому все сервисы
 одного запроса получают ОДНУ и ту же Session (одну единицу работы).
 """
+
 from collections.abc import Iterator
 from typing import Annotated
 

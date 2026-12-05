@@ -1,12 +1,13 @@
 # src/repositories/movie.py
 from abc import ABC, abstractmethod
-from typing import Optional, List, Any
-from sqlalchemy.orm import Session
-from sqlalchemy import select
+from typing import Any, List, Optional
 
-from src.models import Movie
-from src.mappers import MovieMapper
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
 from db.models import DBMovie
+from src.mappers import MovieMapper
+from src.models import Movie
 
 
 class MovieRepository(ABC):
@@ -114,7 +115,5 @@ class SQLAlchemyMovieRepository(MovieRepository):
         return False
 
     def get_active_movies(self) -> List[Movie]:
-        db_movies = self.session.scalars(
-            select(DBMovie).where(DBMovie.is_active == True)
-        ).all()
+        db_movies = self.session.scalars(select(DBMovie).where(DBMovie.is_active == True)).all()  # noqa: E712 — SQL-выражение
         return [MovieMapper.to_domain(m) for m in db_movies]

@@ -33,5 +33,17 @@ services:
     ports:
       - "8000:8000"
 
+  # Тесты: docker compose run --rm tests
+  # Папка проекта подключается внутрь контейнера, поэтому всегда тестируется текущий код.
+  # Профиль "test" — чтобы `docker compose up` не запускал тесты вместе с сайтом.
+  tests:
+    build: .
+    profiles: ["test"]
+    volumes:
+      - .:/app
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+    command: ["python", "-m", "pytest", "-p", "no:cacheprovider", "--cov=src", "--cov-report=term-missing"]
+
 volumes:
   postgres_data:

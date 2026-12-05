@@ -1,12 +1,13 @@
 # src/repositories/booking.py
 from abc import ABC, abstractmethod
-from typing import Optional, List, Any
-from sqlalchemy.orm import Session
-from sqlalchemy import select
+from typing import Any, List, Optional
 
-from src.models import Booking
-from src.mappers import BookingMapper
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
 from db.models import DBBooking
+from src.mappers import BookingMapper
+from src.models import Booking
 
 
 class BookingRepository(ABC):
@@ -114,7 +115,5 @@ class SQLAlchemyBookingRepository(BookingRepository):
         return False
 
     def get_by_user(self, user_id: int) -> List[Booking]:
-        db_bookings = self.session.scalars(
-            select(DBBooking).where(DBBooking.user_id == user_id)
-        ).all()
+        db_bookings = self.session.scalars(select(DBBooking).where(DBBooking.user_id == user_id)).all()
         return [BookingMapper.to_domain(b) for b in db_bookings]

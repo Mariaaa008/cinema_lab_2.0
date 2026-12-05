@@ -4,14 +4,15 @@
 2. Создаёт администратора из переменных окружения ADMIN_EMAIL / ADMIN_PASSWORD.
 3. Поднимает FastAPI-сервер (веб-интерфейс + REST API + Swagger на /docs).
 """
+
 import os
 from pathlib import Path
 
 import uvicorn
-from alembic import command
 from alembic.config import Config
 from fastapi import FastAPI
 
+from alembic import command
 from db.session import SessionLocal
 from src.api.errors import register_exception_handlers
 from src.api.routers import api_routers

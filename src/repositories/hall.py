@@ -1,12 +1,13 @@
 # src/repositories/hall.py
 from abc import ABC, abstractmethod
-from typing import Optional, List, Any
-from sqlalchemy.orm import Session
-from sqlalchemy import select
+from typing import Any, List, Optional
 
-from src.models import Hall
-from src.mappers import HallMapper
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
 from db.models import DBHall
+from src.mappers import HallMapper
+from src.models import Hall
 
 
 class HallRepository(ABC):

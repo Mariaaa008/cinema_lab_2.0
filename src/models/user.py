@@ -1,9 +1,11 @@
 from dataclasses import dataclass
 from enum import Enum
 
+
 class UserRole(Enum):
     CLIENT = "client"
     ADMIN = "admin"
+
 
 @dataclass
 class User:

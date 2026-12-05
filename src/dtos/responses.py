@@ -3,6 +3,7 @@
 from_attributes=True позволяет строить ответ прямо из доменных dataclass-моделей,
 а поля, которых нет в схеме (например, пароль пользователя), в ответ не попадут.
 """
+
 from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict

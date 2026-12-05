@@ -5,6 +5,7 @@ from enum import Enum
 
 class SeatStatus(Enum):
     """Статусы мест в зале."""
+
     FREE = "free"
     BOOKED = "booked"
 
@@ -12,6 +13,7 @@ class SeatStatus(Enum):
 @dataclass
 class Seat:
     """Модель места в кинотеатре (заготовка для будущего рефакторинга)."""
+
     row: int
     number: int
     status: SeatStatus = SeatStatus.FREE
@@ -25,6 +27,7 @@ class Seat:
 @dataclass
 class Hall:
     """Модель кинозала (шаблон геометрии)."""
+
     id: int | None
     name: str
     rows: int

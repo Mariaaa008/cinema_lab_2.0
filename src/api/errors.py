@@ -1,4 +1,5 @@
 """Перевод исключений сервисного слоя в HTTP-ответы."""
+
 from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
 

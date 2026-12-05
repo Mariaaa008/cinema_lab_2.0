@@ -1,4 +1,5 @@
 """DTO (Data Transfer Objects) — схемы запросов и ответов API на Pydantic."""
+
 from src.dtos.requests import (
     BookingCreateRequest,
     HallCreateRequest,

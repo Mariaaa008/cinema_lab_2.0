@@ -9,6 +9,7 @@ GoF: Strategy — способ доставки уведомления (Notifica
 BookingNotificationObserver — наблюдатель (Observer), который использует
 стратегию отправки, чтобы сообщить клиенту о покупке/отмене билета.
 """
+
 import logging
 import os
 import smtplib

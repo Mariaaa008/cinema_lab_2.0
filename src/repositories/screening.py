@@ -1,12 +1,13 @@
 # src/repositories/screening.py
 from abc import ABC, abstractmethod
-from typing import Optional, List, Any
-from sqlalchemy.orm import Session
-from sqlalchemy import select
+from typing import Any, List, Optional
 
-from src.models import Screening
-from src.mappers import ScreeningMapper
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
 from db.models import DBScreening
+from src.mappers import ScreeningMapper
+from src.models import Screening
 
 
 class ScreeningRepository(ABC):
@@ -114,7 +115,5 @@ class SQLAlchemyScreeningRepository(ScreeningRepository):
         return False
 
     def get_screenings_by_movie(self, movie_id: int) -> List[Screening]:
-        db_screenings = self.session.scalars(
-            select(DBScreening).where(DBScreening.movie_id == movie_id)
-        ).all()
+        db_screenings = self.session.scalars(select(DBScreening).where(DBScreening.movie_id == movie_id)).all()
         return [ScreeningMapper.to_domain(s) for s in db_screenings]

@@ -1,4 +1,5 @@
 """Схемы ВХОДЯЩИХ данных. Pydantic проверяет их до того, как данные попадут в сервисы."""
+
 from datetime import datetime
 from typing import Annotated
 

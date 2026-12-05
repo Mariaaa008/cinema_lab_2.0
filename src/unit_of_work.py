@@ -5,6 +5,7 @@
 Роль Unit of Work выполняет Session SQLAlchemy — этот класс лишь
 даёт сервисам удобный интерфейс `with self.unit_of_work: ...`.
 """
+
 from abc import ABC, abstractmethod
 from types import TracebackType
 

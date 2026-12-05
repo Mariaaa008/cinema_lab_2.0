@@ -8,6 +8,7 @@ from src.models.hall import SeatStatus
 @dataclass
 class ScreeningSeatMap:
     """Отдельный класс для хранения карты мест (заготовка для будущего рефакторинга)."""
+
     screening_id: int | None
     hall_id: int | None
     seat_statuses: dict[str, SeatStatus] = field(default_factory=dict)
@@ -16,6 +17,7 @@ class ScreeningSeatMap:
 @dataclass
 class Screening:
     """Модель сеанса. Хранит карту мест как словарь для совместимости с текущими сервисами."""
+
     id: int | None
     movie_id: int
     hall_id: int

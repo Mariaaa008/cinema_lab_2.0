@@ -4,6 +4,7 @@
 (AuthService, CatalogService, ScheduleService, BookingService), что и API,
 получая их через Depends. Данные форм проверяются теми же DTO из src/dtos.
 """
+
 from datetime import datetime
 from pathlib import Path
 from typing import Annotated, Any
@@ -140,8 +141,14 @@ def render_screening_page(
         return render_page(request, "message.html", current_user, message=str(error_from_service))
     seat_rows = build_seat_rows(hall.rows, hall.seats_per_row, screening.seat_map)
     return render_page(
-        request, "screening.html", current_user,
-        screening=screening, movie=movie, hall=hall, seat_rows=seat_rows, error=error,
+        request,
+        "screening.html",
+        current_user,
+        screening=screening,
+        movie=movie,
+        hall=hall,
+        seat_rows=seat_rows,
+        error=error,
     )
 
 
@@ -234,9 +241,14 @@ def render_admin_page(
     error: str | None = None,
 ) -> HTMLResponse:
     return render_page(
-        request, "admin.html", current_user,
-        movies=catalog.get_movies(), halls=catalog.get_halls(),
-        screenings=schedule.get_screenings(), message=message, error=error,
+        request,
+        "admin.html",
+        current_user,
+        movies=catalog.get_movies(),
+        halls=catalog.get_halls(),
+        screenings=schedule.get_screenings(),
+        message=message,
+        error=error,
     )
 
 
