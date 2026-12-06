@@ -130,3 +130,66 @@ def test_user_response_does_not_contain_password() -> None:
     data = UserResponse.model_validate(user).model_dump(mode="json")
 
     assert data == {"id": 5, "email": "a@b.ru", "role": "admin"}
+
+
+# ------------------------------------------------------------- ЛР7: field_validator / model_validator
+@pytest.mark.parametrize("title", ["   ", "\t"])
+def test_movie_title_of_only_spaces_is_rejected(title: str) -> None:
+    with pytest.raises(ValidationError, match="только из пробелов"):
+        make_movie(title=title)
+
+
+def test_movie_title_is_stripped() -> None:
+    assert make_movie(title="  Дюна  ").title == "Дюна"
+
+
+@pytest.mark.parametrize("age_limit", [0, 6, 12, 16, 18])
+def test_movie_age_limit_from_rating_scale_is_valid(age_limit: int) -> None:
+    assert make_movie(age_limit=age_limit).age_limit == age_limit
+
+
+@pytest.mark.parametrize("age_limit", [1, 7, 13, 17])
+def test_movie_age_limit_outside_rating_scale_is_rejected(age_limit: int) -> None:
+    with pytest.raises(ValidationError):
+        make_movie(age_limit=age_limit)
+
+
+def test_hall_name_of_only_spaces_is_rejected() -> None:
+    with pytest.raises(ValidationError):
+        HallCreateRequest(name="   ", rows=5, seats_per_row=5)
+
+
+def test_register_email_is_lowercased() -> None:
+    assert RegisterRequest(email="  Anna@Mail.RU ", password="secret1").email == "anna@mail.ru"
+
+
+@pytest.mark.parametrize("password", ["anna@mail.ru", "anna", "ANNA"])
+def test_register_password_equal_to_email_is_rejected(password: str) -> None:
+    with pytest.raises(ValidationError, match="не должен совпадать"):
+        RegisterRequest(email="anna@mail.ru", password=password)
+
+
+def test_booking_with_duplicate_seats_is_rejected() -> None:
+    with pytest.raises(ValidationError, match="Места указаны повторно: 1-1"):
+        BookingCreateRequest(screening_id=1, seat_ids=["1-1", "1-2", "1-1"])
+
+
+def test_booking_with_ten_seats_is_valid() -> None:
+    seats = [f"1-{number}" for number in range(1, 11)]
+    assert len(BookingCreateRequest(screening_id=1, seat_ids=seats).seat_ids) == 10
+
+
+def test_booking_with_eleven_seats_is_rejected() -> None:
+    seats = [f"1-{number}" for number in range(1, 12)]
+    with pytest.raises(ValidationError):
+        BookingCreateRequest(screening_id=1, seat_ids=seats)
+
+
+def test_booking_with_id_bigger_than_database_integer_is_rejected() -> None:
+    with pytest.raises(ValidationError):
+        BookingCreateRequest(screening_id=2**31, seat_ids=["1-1"])
+
+
+def test_screening_time_seconds_are_dropped() -> None:
+    request = ScreeningCreateRequest(movie_id=1, hall_id=1, start_time=datetime(2026, 12, 31, 19, 30, 45, 123))
+    assert request.start_time == datetime(2026, 12, 31, 19, 30)

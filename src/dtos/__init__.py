@@ -10,8 +10,8 @@ from src.dtos.requests import (
 )
 from src.dtos.responses import (
     BookingResponse,
+    ErrorResponse,
     HallResponse,
-    MessageResponse,
     MovieResponse,
     ScreeningResponse,
     UserResponse,
@@ -29,5 +29,5 @@ __all__ = [
     "HallResponse",
     "ScreeningResponse",
     "BookingResponse",
-    "MessageResponse",
+    "ErrorResponse",
 ]

@@ -2,7 +2,7 @@
 
 1. Применяет миграции Alembic (создаёт таблицы, если их нет).
 2. Создаёт администратора из переменных окружения ADMIN_EMAIL / ADMIN_PASSWORD.
-3. Поднимает FastAPI-сервер (веб-интерфейс + REST API + Swagger на /docs).
+3. Поднимает FastAPI-сервер (веб-интерфейс + REST API /api/v1 + Swagger на /docs).
 """
 
 import os
@@ -24,15 +24,53 @@ from src.web.routes import router as web_router
 PROJECT_ROOT = Path(__file__).resolve().parent
 
 
+API_PREFIX = "/api/v1"
+
+API_DESCRIPTION = """
+Бронирование билетов в кинотеатр.
+
+* **Веб-интерфейс** — `/`
+* **REST API** — `/api/v1/...`
+* **Документация** — Swagger UI `/docs`, ReDoc `/redoc`, схема `/openapi.json`
+
+### Как авторизоваться в API
+1. `POST /api/v1/auth/register` или `POST /api/v1/auth/login` — получить `id` пользователя.
+2. Передавать этот `id` в заголовке `X-User-Id` (в Swagger — поле *X-User-Id* у запроса).
+
+### Формат ошибок
+Любая ошибка возвращается одинаково: `{"detail": "понятное описание"}`.
+
+| Код | Когда |
+| --- | --- |
+| 400 | нарушено бизнес-правило (сеанс в прошлом, места нет в зале) |
+| 401 | пользователь не указан или неверный пароль |
+| 403 | нет прав (не администратор, чужое бронирование) |
+| 404 | объект не найден |
+| 409 | конфликт (место уже занято, email уже зарегистрирован) |
+| 422 | запрос не прошёл валидацию (в `detail` указано поле) |
+"""
+
+OPENAPI_TAGS = [
+    {"name": "Авторизация", "description": "Регистрация, вход и текущий пользователь."},
+    {"name": "Фильмы", "description": "Каталог фильмов и их сеансы. Изменение — только администратор."},
+    {"name": "Залы", "description": "Залы кинотеатра. Добавление — только администратор."},
+    {"name": "Сеансы", "description": "Расписание и карта мест. Изменение — только администратор."},
+    {"name": "Бронирования", "description": "Покупка, просмотр и отмена билетов, QR-код билета."},
+]
+
+
 def create_app() -> FastAPI:
     application = FastAPI(
         title="Cinema Booking System",
-        description="Бронирование билетов в кинотеатр: веб-интерфейс на `/`, API на `/api`.",
-        version="2.0.0",
+        summary="API онлайн-бронирования билетов в кинотеатр",
+        description=API_DESCRIPTION,
+        version="3.0.0",
+        contact={"name": "Команда проекта cinema_lab_2.0", "url": "https://github.com/Mariaaa008/cinema_lab_2.0"},
+        openapi_tags=OPENAPI_TAGS,
     )
     register_exception_handlers(application)
     for api_router in api_routers:
-        application.include_router(api_router)
+        application.include_router(api_router, prefix=API_PREFIX)
     application.include_router(web_router)
     return application
 

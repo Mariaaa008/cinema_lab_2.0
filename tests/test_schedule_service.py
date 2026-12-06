@@ -67,7 +67,8 @@ def test_create_screening_for_unknown_hall_raises(schedule_service: ScheduleServ
 
 def test_get_screenings_by_movie(schedule_service: ScheduleService, screening, movie) -> None:
     assert schedule_service.get_screenings_by_movie(movie.id) == [screening]
-    assert schedule_service.get_screenings_by_movie(999) == []
+    with pytest.raises(NotFoundError):
+        schedule_service.get_screenings_by_movie(999)
 
 
 def test_delete_screening_without_tickets(schedule_service: ScheduleService, screening) -> None:

@@ -13,6 +13,7 @@ from fastapi import Cookie, Depends, Header, HTTPException, status
 from sqlalchemy.orm import Session
 
 from db.session import SessionLocal
+from src.dtos.requests import MAX_ID
 from src.models import User, UserRole
 from src.repositories import RepositoryFactory, SQLAlchemyRepositoryFactory
 from src.services import (
@@ -94,16 +95,27 @@ BookingServiceDep = Annotated[BookingService, Depends(get_booking_service)]
 
 def get_optional_user(
     auth_service: AuthServiceDep,
-    user_id_from_cookie: Annotated[str | None, Cookie(alias="user_id")] = None,
-    user_id_from_header: Annotated[str | None, Header(alias="X-User-Id")] = None,
+    user_id_from_cookie: Annotated[
+        str | None,
+        Cookie(alias="user_id", description="ID пользователя (ставится веб-интерфейсом при входе)"),
+    ] = None,
+    user_id_from_header: Annotated[
+        str | None,
+        Header(
+            alias="X-User-Id",
+            description="ID вошедшего пользователя (из ответа /api/v1/auth/login)",
+            examples=["1"],
+        ),
+    ] = None,
 ) -> User | None:
     """Текущий пользователь или None.
 
     Упрощение учебного проекта: id пользователя хранится в cookie (веб-интерфейс)
     или передаётся в заголовке X-User-Id (Swagger / API-клиенты).
+    Некорректный или слишком большой id трактуется как «не вошёл», а не как ошибка 500.
     """
-    raw_user_id = user_id_from_header or user_id_from_cookie
-    if raw_user_id is None or not raw_user_id.isdigit():
+    raw_user_id = (user_id_from_header or user_id_from_cookie or "").strip()
+    if not (raw_user_id.isascii() and raw_user_id.isdigit()) or int(raw_user_id) > MAX_ID:
         return None
     return auth_service.get_user(int(raw_user_id))
 

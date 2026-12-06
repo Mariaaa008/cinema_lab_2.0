@@ -11,7 +11,10 @@
       <input name="title" placeholder="Название" required>
       <textarea name="description" placeholder="Описание" rows="3"></textarea>
       <input name="duration_min" type="number" min="1" placeholder="Длительность, мин" required>
-      <input name="age_limit" type="number" min="0" max="18" placeholder="Возраст, +" required>
+      <select name="age_limit" required>
+        <option value="0">0+</option><option value="6">6+</option><option value="12">12+</option>
+        <option value="16">16+</option><option value="18">18+</option>
+      </select>
       <button type="submit">Добавить фильм</button>
     </form>
   </div>

@@ -1,3 +1,4 @@
+from datetime import timedelta
 from unittest.mock import Mock
 
 import pytest
@@ -171,3 +172,16 @@ def test_render_qr_for_foreign_booking_is_forbidden(
 
     with pytest.raises(PermissionDeniedError):
         booking_service.render_ticket_qr_png(booking.id, other_user.id)
+
+
+def test_book_more_than_limit_raises(
+    booking_service: BookingService, catalog_service, schedule_service, client_user, movie, frozen_now
+) -> None:
+    big_hall = catalog_service.add_hall("Большой", rows=1, seats_per_row=20)
+    big_screening = schedule_service.create_screening(movie.id, big_hall.id, frozen_now + timedelta(days=1))
+    seats = [f"1-{number}" for number in range(1, 12)]
+
+    with pytest.raises(BusinessRuleError, match="не больше 10 мест"):
+        booking_service.book_seats(client_user.id, big_screening.id, seats)
+
+    assert booking_service.get_user_bookings(client_user.id) == []

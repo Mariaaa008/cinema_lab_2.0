@@ -62,4 +62,5 @@ class ScheduleService:
             self.screening_repository.delete(screening_id)
 
     def get_screenings_by_movie(self, movie_id: int) -> list[Screening]:
+        self.catalog.get_movie(movie_id)  # NotFoundError, если фильма нет
         return self.screening_repository.get_screenings_by_movie(movie_id)

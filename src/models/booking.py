@@ -1,6 +1,9 @@
 from dataclasses import dataclass, field
 from datetime import datetime
 
+# Бизнес-правило: за одну покупку можно взять не больше 10 мест.
+MAX_SEATS_PER_BOOKING = 10
+
 
 @dataclass
 class Booking:

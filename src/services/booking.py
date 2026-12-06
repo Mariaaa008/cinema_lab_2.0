@@ -3,6 +3,7 @@ import io
 import qrcode
 
 from src.models import Booking, SeatStatus, User
+from src.models.booking import MAX_SEATS_PER_BOOKING
 from src.repositories import BookingRepository, ScreeningRepository, UserRepository
 from src.services.events import BookingObserver
 from src.services.exceptions import BusinessRuleError, ConflictError, NotFoundError, PermissionDeniedError
@@ -53,6 +54,8 @@ class BookingService:
         unique_seat_ids = list(dict.fromkeys(seat_id.strip() for seat_id in seat_ids if seat_id.strip()))
         if not unique_seat_ids:
             raise BusinessRuleError("Не выбрано ни одного места")
+        if len(unique_seat_ids) > MAX_SEATS_PER_BOOKING:
+            raise BusinessRuleError(f"За одну покупку можно выбрать не больше {MAX_SEATS_PER_BOOKING} мест")
         for seat_id in unique_seat_ids:
             status = screening.seat_map.get(seat_id)
             if status is None:

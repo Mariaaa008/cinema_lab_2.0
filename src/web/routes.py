@@ -21,6 +21,8 @@ from src.api.dependencies import (
     OptionalUserDep,
     ScheduleServiceDep,
 )
+from src.api.errors import describe_validation_error as describe_validation_item
+from src.api.params import BookingId, MovieId, ScreeningId
 from src.dtos import HallCreateRequest, LoginRequest, MovieCreateRequest, RegisterRequest, ScreeningCreateRequest
 from src.models import SeatStatus, User, UserRole
 from src.services import ServiceError
@@ -40,7 +42,8 @@ def redirect_to(url: str) -> RedirectResponse:
 
 
 def describe_validation_error(error: ValidationError) -> str:
-    return "; ".join(f"{'.'.join(str(part) for part in item['loc'])}: {item['msg']}" for item in error.errors())
+    """Те же понятные русские сообщения, что и в API."""
+    return "; ".join(describe_validation_item(item) for item in error.errors())
 
 
 # ---------------------------------------------------------------- Афиша
@@ -155,7 +158,7 @@ def render_screening_page(
 @router.get("/screenings/{screening_id}", response_class=HTMLResponse)
 def show_screening(
     request: Request,
-    screening_id: int,
+    screening_id: ScreeningId,
     current_user: OptionalUserDep,
     catalog: CatalogServiceDep,
     schedule: ScheduleServiceDep,
@@ -166,7 +169,7 @@ def show_screening(
 @router.post("/screenings/{screening_id}/book", response_model=None)
 def submit_booking(
     request: Request,
-    screening_id: int,
+    screening_id: ScreeningId,
     current_user: OptionalUserDep,
     catalog: CatalogServiceDep,
     schedule: ScheduleServiceDep,
@@ -207,7 +210,7 @@ def show_tickets(
 
 @router.post("/tickets/{booking_id}/cancel", response_model=None)
 def submit_cancel_booking(
-    booking_id: int,
+    booking_id: BookingId,
     current_user: OptionalUserDep,
     booking_service: BookingServiceDep,
 ) -> Response:
@@ -221,7 +224,9 @@ def submit_cancel_booking(
 
 
 @router.get("/tickets/{booking_id}/qr.png", response_model=None)
-def show_ticket_qr(booking_id: int, current_user: OptionalUserDep, booking_service: BookingServiceDep) -> Response:
+def show_ticket_qr(
+    booking_id: BookingId, current_user: OptionalUserDep, booking_service: BookingServiceDep
+) -> Response:
     if current_user is None:
         return redirect_to("/login")
     try:
@@ -336,7 +341,7 @@ def submit_screening(
 @router.post("/admin/movies/{movie_id}/delete", response_model=None)
 def submit_movie_removal(
     request: Request,
-    movie_id: int,
+    movie_id: MovieId,
     current_user: OptionalUserDep,
     catalog: CatalogServiceDep,
     schedule: ScheduleServiceDep,
@@ -353,7 +358,7 @@ def submit_movie_removal(
 @router.post("/admin/screenings/{screening_id}/delete", response_model=None)
 def submit_screening_deletion(
     request: Request,
-    screening_id: int,
+    screening_id: ScreeningId,
     current_user: OptionalUserDep,
     catalog: CatalogServiceDep,
     schedule: ScheduleServiceDep,
